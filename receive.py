@@ -54,24 +54,29 @@ def release(tag, assets):
         raise ValueError("Not a delivery branch")
     def gh(*args):
         return subprocess.check_output(["gh", "release", *args, "--repo", REPO], text=True)
+    def inspect():
+        # Read digests from the release API, independent of the CLI's asset fields.
+        release_id = json.loads(gh("view", tag, "--json", "databaseId"))["databaseId"]
+        return json.loads(subprocess.check_output(["gh", "api", f"repos/{REPO}/releases/{release_id}"]))
+
     try:
-        existing = json.loads(gh("view", tag, "--json", "isDraft,assets"))
+        existing = inspect()
     except subprocess.CalledProcessError:
         gh("create", tag, "--draft", "--prerelease", "--latest=false", "--target", "main",
            "--title", "VoxGo " + tag, "--notes", "Automatic updates only. Use the VoxGo app to install.")
-        existing = {"isDraft": True, "assets": []}
+        existing = {"draft": True, "assets": []}
     uploaded = {a["name"]: a["digest"] for a in existing["assets"]}
     for name, digest in uploaded.items():
         if name not in assets or digest != "sha256:" + assets[name]["sha256"]:
             raise ValueError("Refusing to replace published content")
     missing = sorted(set(assets) - set(uploaded))
-    if not existing["isDraft"]:
+    if not existing["draft"]:
         if missing:
             raise ValueError("Incomplete public release")
         return
     if missing:
         gh("upload", tag, *("ready/" + name for name in missing))
-    actual = json.loads(gh("view", tag, "--json", "assets"))["assets"]
+    actual = inspect()["assets"]
     if {a["name"]: a["digest"] for a in actual} != {n: "sha256:" + i["sha256"] for n, i in assets.items()}:
         raise ValueError("Uploaded assets did not match")
     gh("edit", tag, "--draft=false", "--prerelease", "--latest=false")

@@ -16,6 +16,17 @@ jobs:
           persist-credentials: false
       - name: Reassemble and check every file
         run: python3 receive.py
+      - name: Check cross-repository readback in a probe
+        if: startsWith(github.ref, 'refs/heads/probe/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo=zxbb1190/VoxGo_game_voice_trans
+          id=$(gh release view v0.7.1 --repo "$repo" --json databaseId --jq .databaseId)
+          file=patch-0.7.0-lite-r1.inventory.json
+          gh release download v0.7.1 --repo "$repo" -p "$file"
+          expected=$(gh api "repos/$repo/releases/$id" --jq ".assets[] | select(.name == \"$file\") | .digest")
+          test "$expected" = "sha256:$(sha256sum "$file" | cut -d ' ' -f 1)"
       - name: Publish only an incoming delivery
         if: startsWith(github.ref, 'refs/heads/incoming/')
         env:
