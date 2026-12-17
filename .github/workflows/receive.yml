@@ -1,0 +1,32 @@
+name: Check and deliver VoxGo patches
+on:
+  push:
+    branches: ["incoming/*", "probe/*"]
+permissions:
+  contents: write
+
+jobs:
+  receive:
+    if: github.repository == 'zxbb1190/VoxGo-patches' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reassemble and check every file
+        run: python3 receive.py
+      - name: Publish only an incoming delivery
+        if: startsWith(github.ref, 'refs/heads/incoming/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 receive.py --publish
+      - name: Remove the temporary delivery branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^(incoming|probe)/[0-9a-f]{32}$ ]] || exit 1
+          ref="repos/$GITHUB_REPOSITORY/git/refs/heads/$GITHUB_REF_NAME"
+          test "$(gh api "$ref" --jq .object.sha)" = "$GITHUB_SHA"
+          gh api -X DELETE "$ref"
