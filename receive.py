@@ -8,6 +8,17 @@ import subprocess
 import sys
 
 REPO = "zxbb1190/VoxGo-patches"
+PATCH_RELEASE_NOTES = """**下载 VoxGo 完整安装包**　[前往官网](https://voxgo.cn/#download) · [前往 GitHub 主仓库下载最新版](https://github.com/zxbb1190/VoxGo_game_voice_trans/releases/latest)
+
+本页仅供 VoxGo 客户端自动更新使用。**请勿手动下载或解压下方的补丁文件。**
+
+已安装 VoxGo？打开 **设置 → 关于 → 检查更新**，按提示操作即可。
+
+---
+
+**Download VoxGo** from the [official website](https://voxgo.cn/en/#download) or the [main GitHub repository](https://github.com/zxbb1190/VoxGo_game_voice_trans/releases/latest).
+
+The files below are for automatic updates only. Do not install them manually. In VoxGo, open **Settings → About → Check for updates**."""
 VERSION = r"[0-9]+\.[0-9]+\.[0-9]+"
 EDITION = r"(?:lite|full|full-cuda)"
 INVENTORY = rf"{EDITION}-r[1-9][0-9]{{0,5}}\.inventory\.json"
@@ -63,7 +74,7 @@ def release(tag, assets):
         existing = inspect()
     except subprocess.CalledProcessError:
         gh("create", tag, "--draft", "--prerelease", "--latest=false", "--target", "main",
-           "--title", "VoxGo " + tag, "--notes", "Automatic updates only. Use the VoxGo app to install.")
+           "--title", "VoxGo " + tag, "--notes", PATCH_RELEASE_NOTES)
         existing = {"draft": True, "assets": []}
     uploaded = {a["name"]: a["digest"] for a in existing["assets"]}
     for name, digest in uploaded.items():
