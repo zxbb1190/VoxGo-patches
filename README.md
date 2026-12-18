@@ -1,12 +1,16 @@
-# VoxGo 增量更新
+# VoxGo 客户端自动更新补丁仓库
 
-这里存放 VoxGo 客户端自动获取的增量包和更新清单。客户端会检查数字签名、文件摘要和本地安装版本。请勿将增量 ZIP 直接解压覆盖现有安装。
+**下载 VoxGo 完整安装包**　[前往官网](https://voxgo.cn/#download) · [前往 GitHub 主仓库下载最新版](https://github.com/zxbb1190/VoxGo_game_voice_trans/releases/latest)
 
-手动下载请前往 [VoxGo 官网](https://voxgo.cn/) 或 [完整安装包](https://github.com/zxbb1190/VoxGo_game_voice_trans/releases/latest)。
+这里的 ZIP 文件仅供 VoxGo 客户端自动更新使用。**请勿手动解压补丁或用它覆盖安装目录。**
 
-## Automatic updates
+已安装 VoxGo？打开 **设置 → 关于 → 检查更新**，按提示操作即可。客户端会自动匹配当前版本和包型，并验证数字签名和文件完整性。
 
-This repository hosts patch payloads and inventories for VoxGo. Use the app's updater to validate the signed route and apply the correct files. For manual installation, download the [full packages](https://github.com/zxbb1190/VoxGo_game_voice_trans/releases/latest).
+## VoxGo automatic updates
+
+**Download the full app** from the [official website](https://voxgo.cn/en/#download) or the [latest release in the main repository](https://github.com/zxbb1190/VoxGo_game_voice_trans/releases/latest).
+
+The ZIP files here are for the VoxGo updater only. Do not extract them into your installation folder. If you already have VoxGo, open **Settings → About → Check for updates**.
 
 ## Maintenance
 
